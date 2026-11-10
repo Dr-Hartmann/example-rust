@@ -1,0 +1,15 @@
+[package]
+name = "first"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+members = ["my_trash", "myutils"]
+
+[dependencies]
+my_trash = { version = "0.1.0", path = "my_trash" }
+
+[profile.release]
+strip = true
+lto = true
+panic = 'abort'

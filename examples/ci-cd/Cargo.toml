@@ -1,0 +1,14 @@
+[package]
+name = "ci-cd-example"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+poem = "3.1.12"
+poem-openapi = { version = "5.1.16", features = ["swagger-ui"] }
+tokio = { version = "1.50.0", features = ["rt-multi-thread"] }
+
+[profile.release]
+strip = true
+lto = true
+panic = 'abort'

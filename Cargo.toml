@@ -5,6 +5,12 @@ edition = "2024"
 
 [workspace]
 members = ["my_trash", "myutils"]
+# Keep the imported examples as independent Cargo workspaces/projects.
+exclude = [
+    "examples/leetcode-rust",
+    "examples/funny-crew",
+    "examples/ci-cd",
+]
 
 [dependencies]
 my_trash = { version = "0.1.0", path = "my_trash" }

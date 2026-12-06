@@ -1,0 +1,49 @@
+services:
+  app:
+    # image: $CI_REGISTRY_IMAGE/$CI_PROJECT_NAME:${CI_COMMIT_TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-3333}:3000"
+    environment:
+      PORT: ${APP_PORT:-3000}
+      HOST: ${CI_SERVER_HOST:-localhost}
+    # depends_on:
+    #   postgres:
+    #     condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: 1.0
+          memory: 256M
+        reservations:
+          cpus: 0.5
+          memory: 128M
+    networks:
+      - miku
+
+  # postgres:
+  #   container_name: postgreSQL
+#     extends:
+#       service: postgres
+#       file: services-postgres.yaml
+#     networks:
+#       - miku
+
+#   pgAdmin:
+#     container_name: pgAdmin
+#     extends:
+#       service: pgAdmin
+#       file: services-postgres.yaml
+#     networks:
+#       - miku
+
+# volumes:
+#   pg-data:
+#   pgadmin-data:
+
+networks:
+  miku:
+    driver: bridge

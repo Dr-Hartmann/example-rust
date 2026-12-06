@@ -1,0 +1,68 @@
+stages:
+  - test
+  - build
+  # - deploy
+  - release
+
+variables:
+  DOCKER_VERSION: latest
+  TAG: latest
+
+test:
+  stage: test
+  image: rust:${RUST_VERSION}-alpine${ALPINE_VERSION}
+  script:
+    - cargo test --verbose
+
+build:
+  stage: build
+  image: docker:$DOCKER_VERSION
+  rules:
+    - if: $CI_COMMIT_TAG
+      variables:
+        TAG: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_REF_NAME
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+  script:
+    # Логирование информации о сборке
+    - echo "Адрес проекта $CI_PROJECT_URL" >> artifact.txt
+    - echo "Реестр/проек/тег (GitFlic) $CI_REGISTRY_IMAGE/$CI_PROJECT_NAME:$TAG" >> artifact.txt
+    # Сборка Docker образа с использованием аргументов окружения
+    - docker build --no-cache
+      --build-arg RUST_VERSION=$RUST_VERSION
+      --build-arg ALPINE_VERSION=$ALPINE_VERSION
+      --build-arg APP_NAME=$CI_PROJECT_NAME
+      .
+
+    - docker tag -e $CI_REGISTRY_IMAGE/$CI_PROJECT_NAME:$TAG
+    - docker push $CI_REGISTRY_IMAGE/$CI_PROJECT_NAME:$TAG
+  artifacts:
+    paths:
+      - artifact.txt
+    expire_in: 1 week
+  after_script:
+    - docker image prune -f
+
+# deploy:
+#   stage: deploy
+#   image: docker:$DOCKER_VERSION
+#   rules:
+#     - if: $CI_COMMIT_REF_NAME
+#       # when: manual
+#       when: on_success
+#       # allow_failure: true
+#   script:
+#     - docker compose up -d --no-deps --force-recreate
+
+release:
+  stage: release
+  image: registry.gitflic.ru/company/gitflic/gcli:latest
+  rules:
+    - if: $CI_COMMIT_TAG
+  release:
+    name: Версия v$CI_COMMIT_TAG
+    description: $CI_COMMIT_MESSAGE
+    tag_name: $CI_COMMIT_TAG
+  script:
+    - echo "Релиз $CI_PROJECT_NAME:$CI_COMMIT_TAG успешно запущен"

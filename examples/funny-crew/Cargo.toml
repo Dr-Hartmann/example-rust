@@ -1,0 +1,26 @@
+[package]
+name = "rag-scenarAIst"
+version = "0.1.0"
+edition = "2024"
+description = "Мультиагентская система для создания сценариев"
+authors = ["AI Scenario Writer Team"]
+license = "MIT"
+
+
+[dependencies]
+funny_crew = { version = "0.1.0", path = "./funny-crew" }
+
+tokio = { version = "1.52.1", features = ["rt-multi-thread", "macros"] }
+anyhow = "1.0.102"
+dotenvy = "0.15.7"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+ratatui = "0.30.0"
+chrono = "0.4.44"
+thiserror = "2.0.18"
+tokio-util = "0.7.18"
+tracing-appender = "0.2.5"
+
+
+[workspace]
+members = ["funny-crew"]

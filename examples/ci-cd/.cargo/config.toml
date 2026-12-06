@@ -1,0 +1,5 @@
+[source.crates-io]
+replace-with = "rust-local-registry"
+
+[source.rust-local-registry]
+local-registry = "local-crates-io/crates.io"

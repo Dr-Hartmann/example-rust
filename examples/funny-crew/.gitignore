@@ -1,0 +1,9 @@
+target/
+# Cargo.lock is committed for reproducible builds.
+.vscode
+.venv
+**.env
+docs
+**.db
+config.yaml
+logs
